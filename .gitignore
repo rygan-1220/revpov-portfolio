@@ -31,3 +31,4 @@ dist/
 npm-debug.log*
 
 update.sh
+data/series.js

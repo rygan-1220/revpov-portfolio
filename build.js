@@ -53,7 +53,15 @@ async function compress() {
     catch { skipped++; after += originalSize; continue; }
 
     const needsResize = (meta.width > MAX_PX) || (meta.height > MAX_PX);
+    const ext = path.extname(file).toLowerCase();
 
+    // Skip JPEGs that don't need resize — already compressed by a previous build
+    if (!needsResize && (ext === '.jpg' || ext === '.jpeg')) {
+      skipped++; after += originalSize;
+      continue;
+    }
+
+    // Skip small non-JPEG images that don't need resize
     if (!needsResize && originalSize < 300 * 1024) {
       skipped++; after += originalSize;
       continue;
