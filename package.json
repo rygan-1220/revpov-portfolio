@@ -1,9 +1,10 @@
 {
   "name": "portfolio",
   "version": "1.0.0",
-  "description": "<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->",
-  "main": "generate-photos.js",
+  "description": "revpov photography portfolio",
+  "main": "build.js",
   "scripts": {
+    "build": "node build.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -11,5 +12,9 @@
   "license": "ISC",
   "dependencies": {
     "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "html-minifier": "^4.0.0",
+    "javascript-obfuscator": "^5.4.3"
   }
 }

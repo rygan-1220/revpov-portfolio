@@ -20,9 +20,14 @@ Thumbs.db
 # Sample / demo assets (not part of the source)
 photos/
 
+# Build output
+dist/
+
 # Build artifacts (temporary files from image compression)
 *.tmp
 
 # Logs
 *.log
 npm-debug.log*
+
+update.sh

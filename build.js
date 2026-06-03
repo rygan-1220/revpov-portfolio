@@ -13,6 +13,8 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const JavaScriptObfuscator = require('javascript-obfuscator');
+const { minify } = require('html-minifier');
 
 const PHOTOS_DIR = path.join(__dirname, 'photos');
 const DATA_FILE = path.join(__dirname, 'data', 'series.js');
@@ -155,6 +157,101 @@ function generate() {
 }
 
 // ════════════════════════════════════════════════
+//  STEP 3 — Build dist/ (obfuscated + minified)
+// ════════════════════════════════════════════════
+
+function copyDir(src, dest) {
+  if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDir(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+function buildDist() {
+  const DIST = path.join(__dirname, 'dist');
+  const JS_DIR = path.join(__dirname, 'js');
+
+  console.log('── Building dist/ ───────────────────────────\n');
+
+  // Clean + recreate dist/
+  if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true });
+  fs.mkdirSync(DIST, { recursive: true });
+
+  // (a) Copy photos/
+  const photosSrc = path.join(__dirname, 'photos');
+  const photosDest = path.join(DIST, 'photos');
+  if (fs.existsSync(photosSrc)) {
+    copyDir(photosSrc, photosDest);
+    console.log('  ✓ photos/ copied');
+  }
+
+  // (b) Obfuscate js/*.js → dist/js/*.js
+  const jsDest = path.join(DIST, 'js');
+  fs.mkdirSync(jsDest, { recursive: true });
+  if (fs.existsSync(JS_DIR)) {
+    for (const file of fs.readdirSync(JS_DIR)) {
+      if (!file.endsWith('.js')) continue;
+      const src = fs.readFileSync(path.join(JS_DIR, file), 'utf-8');
+      const result = JavaScriptObfuscator.obfuscate(src, {
+        compact: true,
+        controlFlowFlattening: true,
+        controlFlowFlatteningThreshold: 0.75,
+        deadCodeInjection: true,
+        deadCodeInjectionThreshold: 0.3,
+        stringArray: true,
+        stringArrayEncoding: ['base64'],
+        stringArrayThreshold: 0.75,
+        renameGlobals: false,
+        selfDefending: true,
+        target: 'browser',
+      });
+      const outPath = path.join(jsDest, file);
+      fs.writeFileSync(outPath, result.getObfuscatedCode(), 'utf-8');
+      const kb = (fs.statSync(outPath).size / 1024).toFixed(1);
+      console.log('  ✓ ' + file + ' → dist/js/' + file + '  (' + kb + ' KB)');
+    }
+  }
+
+  // (c) Minify index.html → dist/index.html
+  const htmlSrc = path.join(__dirname, 'index.html');
+  if (fs.existsSync(htmlSrc)) {
+    const html = fs.readFileSync(htmlSrc, 'utf-8');
+    const minified = minify(html, {
+      collapseWhitespace: true,
+      removeComments: true,
+      minifyCSS: true,
+      minifyJS: true,
+      removeAttributeQuotes: true,
+      removeRedundantAttributes: true,
+      removeScriptTypeAttributes: true,
+      removeStyleLinkTypeAttributes: true,
+      useShortDoctype: true,
+    });
+    const htmlDest = path.join(DIST, 'index.html');
+    fs.writeFileSync(htmlDest, minified, 'utf-8');
+    const kb = (fs.statSync(htmlDest).size / 1024).toFixed(1);
+    console.log('  ✓ index.html → dist/index.html  (' + kb + ' KB)');
+  }
+
+  // (d) Copy data/series.js
+  const dataSrc = path.join(__dirname, 'data', 'series.js');
+  const dataDestDir = path.join(DIST, 'data');
+  fs.mkdirSync(dataDestDir, { recursive: true });
+  if (fs.existsSync(dataSrc)) {
+    fs.copyFileSync(dataSrc, path.join(dataDestDir, 'series.js'));
+    console.log('  ✓ data/series.js copied');
+  }
+
+  console.log('\n  → dist/ ready for deployment\n');
+}
+
+// ════════════════════════════════════════════════
 
 (async () => {
   console.log('── Compressing ──────────────────────────────\n');
@@ -163,5 +260,7 @@ function generate() {
   console.log('── Generating ───────────────────────────────\n');
   generate();
 
-  console.log('\nDone. Edit data/series.js to set titles & descriptions.');
+  buildDist();
+
+  console.log('Done. Edit data/series.js to set titles & descriptions.');
 })();
