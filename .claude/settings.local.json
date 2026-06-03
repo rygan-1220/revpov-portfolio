@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(curl -sL \"https://images.unsplash.com/photo-1675789203977-70070dae0799?w=500&q=80\" -o coastal-horizons/01.jpg)",
+      "Bash(curl -sL \"https://images.unsplash.com/photo-1667093060577-02f07eb01585?w=500&q=80\" -o coastal-horizons/02.jpg)",
+      "Bash(curl -sL \"https://images.unsplash.com/photo-1655908932015-7650b401e2f9?w=500&q=80\" -o coastal-horizons/03.jpg)",
+      "Bash(curl -sL \"https://images.unsplash.com/photo-1675620705848-bcab2d4d98a4?w=500&q=80\" -o coastal-horizons/04.jpg)",
+      "Bash(curl -sL \"https://images.unsplash.com/photo-1676978647680-0e60a584c5fa?w=500&q=80\" -o mountain-light/01.jpg)",
+      "Bash(node generate-photos.js)",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(node compress-photos.js)"
+    ]
+  }
+}
