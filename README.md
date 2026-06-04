@@ -64,12 +64,27 @@ This does three things:
 | Step | What it does |
 |------|--------------|
 | **Compress** | Scans `photos/`, resizes images to max 2000px, compresses to JPEG 82% quality. Already-compressed JPEGs are skipped so re-runs are fast. |
-| **Generate** | Reads folder names → creates `data/series.js` with auto-numbered series & photo entries. |
+| **Generate** | Reads folder names → prompts you for new series details → creates `data/series.js`. |
 | **Build `dist/`** | Copies compressed photos, minifies HTML, obfuscates JS → a production-ready folder you can point any web server at. |
 
-### 4. Customize series info
+**If you added new folders**, the terminal will prompt you:
 
-After the first build, open `data/series.js` and edit each series' details:
+```
+  📋 2 new series found — enter details below
+     (press Enter to accept defaults / leave empty)
+
+  ── sunset-drive  (8 photos) ──
+    Title [Sunset Drive]: Golden Hour Cruise
+    Description: Evening rolling shots around Putrajaya
+    Year: 2025
+    Location: Putrajaya
+```
+
+Press Enter on any field to accept the default (or leave it empty). Already-existing series are never re-prompted — they keep whatever you entered before.
+
+### 4. Updating series info later
+
+Need to change a title or add a description? Just edit **`data/series.js`** (the one in your project root, **not** inside `dist/`):
 
 ```js
 {
@@ -79,19 +94,21 @@ After the first build, open `data/series.js` and edit each series' details:
   "description": "Sunset shoot...",  // ← write a description
   "year": "2025",                    // ← add year
   "location": "Putrajaya",           // ← add location
-  "photos": [ ... ]
+  "photos": [ ... ]                  // ← auto-managed, don't touch
 }
 ```
 
-> ⚠️ `build.js` preserves your edits when re-running — it only adds new series, it never overwrites existing titles/descriptions. The rest of the object is regenerated from the folder contents each time.
+Then run `npm run build` again to push your edits into `dist/`.
+
+> ⚠️ **Never edit files inside `dist/`** — the entire `dist/` folder is deleted and recreated on every build.
 
 ### 5. Preview locally
 
-Just open `index.html` in your browser. No dev server needed.
+Open `index.html` in your browser to preview with live data. No dev server needed.
 
 ### 6. Deploy
 
-Upload the `dist/` folder to any static host — GitHub Pages, Netlify, Vercel, or a plain Apache/Nginx server.
+Upload the **`dist/`** folder to any static host — GitHub Pages, Netlify, Vercel, or a plain Apache/Nginx server.
 
 ---
 
