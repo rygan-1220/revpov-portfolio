@@ -13,6 +13,9 @@ Thumbs.db
 # IDE / Editor
 .vscode/
 .idea/
+
+# Claude Code
+.claude/
 *.swp
 *.swo
 *~
